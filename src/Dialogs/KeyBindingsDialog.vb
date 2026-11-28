@@ -138,14 +138,85 @@ Public Class KeyBindingsDialog
             Return True
         End If
 
-        ' すでに他のコマンドが使っていれば、そちらの割り当てを外す
+        ' 他のコマンドとの競合、エディタ標準の操作との重複を警告する
+        Dim xConflicts As New List(Of KeyBindingEntry)
         For Each xOther As KeyBindingEntry In Entries
-            If xOther IsNot xEntry AndAlso xOther.CurrentKeys = keyData Then xOther.CurrentKeys = Keys.None
+            If xOther IsNot xEntry AndAlso xOther.CurrentKeys = keyData Then xConflicts.Add(xOther)
+        Next
+
+        Dim xReserved As String = ReservedKeyDescription(keyData)
+        If xConflicts.Count > 0 OrElse xReserved <> "" Then
+            Dim xMessage As New System.Text.StringBuilder()
+            xMessage.AppendLine(If(Japanese,
+                                   "「" & KeyText(keyData) & "」はすでに使われています。",
+                                   """" & KeyText(keyData) & """ is already in use."))
+            xMessage.AppendLine()
+            For Each xOther As KeyBindingEntry In xConflicts
+                xMessage.AppendLine(If(Japanese, "・割り当て済み: ", "- Assigned to: ") & xOther.DisplayText)
+            Next
+            If xReserved <> "" Then
+                xMessage.AppendLine(If(Japanese, "・エディタ標準の操作: ", "- Built-in editor key: ") & xReserved)
+            End If
+            xMessage.AppendLine()
+            xMessage.Append(If(Japanese,
+                               "それでも割り当てますか?(割り当て済みのコマンドからは、このキーが外れます)",
+                               "Assign it anyway? (It will be removed from the commands above.)"))
+
+            Capturing = False
+            Dim xAnswer As DialogResult = MessageBox.Show(Me, xMessage.ToString(), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2)
+            If xAnswer <> DialogResult.Yes Then
+                StopCapturing()
+                Return True
+            End If
+        End If
+
+        For Each xOther As KeyBindingEntry In xConflicts
+            xOther.CurrentKeys = Keys.None
         Next
 
         xEntry.CurrentKeys = keyData
         FillList()
         StopCapturing()
         Return True
+    End Function
+
+    ''' <summary>エディタ内で固定になっている操作と重なるキーなら、その説明を返す。</summary>
+    Private Function ReservedKeyDescription(ByVal keyData As Keys) As String
+        Dim xCode As Keys = keyData And Keys.KeyCode
+        Dim xCtrl As Boolean = (keyData And Keys.Control) <> Keys.None
+        Dim xShift As Boolean = (keyData And Keys.Shift) <> Keys.None
+        Dim xAlt As Boolean = (keyData And Keys.Alt) <> Keys.None
+
+        If xCtrl AndAlso Not xAlt Then
+            Select Case xCode
+                Case Keys.Z : Return If(xShift, "", If(Japanese, "元に戻す (Ctrl+Z)", "Undo (Ctrl+Z)"))
+                Case Keys.Y : Return If(xShift, "", If(Japanese, "やり直し (Ctrl+Y)", "Redo (Ctrl+Y)"))
+                Case Keys.X : Return If(Japanese, "切り取り (Ctrl+X)", "Cut (Ctrl+X)")
+                Case Keys.C : Return If(Japanese, "コピー (Ctrl+C)", "Copy (Ctrl+C)")
+                Case Keys.V : Return If(Japanese, "貼り付け (Ctrl+V)", "Paste (Ctrl+V)")
+                Case Keys.A : Return If(Japanese, "すべて選択 (Ctrl+A)", "Select All (Ctrl+A)")
+                Case Keys.F : Return If(Japanese, "検索 (Ctrl+F)", "Find (Ctrl+F)")
+                Case Keys.T : Return If(Japanese, "統計 (Ctrl+T)", "Statistics (Ctrl+T)")
+                Case Keys.Oemplus, Keys.Add : Return If(Japanese, "分割表示を追加 (Ctrl++)", "Add split view (Ctrl++)")
+                Case Keys.OemMinus, Keys.Subtract : Return If(Japanese, "分割表示を削除 (Ctrl+-)", "Remove split view (Ctrl+-)")
+                Case Keys.Oem5, Keys.Oem102 : Return If(Japanese, "分割表示のスクロール同期 (Ctrl+\)", "Sync split scroll (Ctrl+\)")
+            End Select
+        End If
+
+        If Not xCtrl AndAlso Not xAlt Then
+            Select Case xCode
+                Case Keys.F11 : Return If(Japanese, "全画面 (F11)", "Full screen (F11)")
+                Case Keys.G : Return If(Japanese, "グリッドスナップ切り替え (G)", "Toggle grid snap (G)")
+                Case Keys.L : Return If(Japanese, "ロングノーツ入力 (L)", "Long note (L)")
+                Case Keys.S : Return If(Japanese, "通常ノーツ入力 (S)", "Normal note (S)")
+                Case Keys.M : Return If(Japanese, "ミラー (M)", "Mirror (M)")
+                Case Keys.D : Return If(Japanese, "縦方向の固定 (D)", "Disable vertical move (D)")
+                Case Keys.Tab : Return If(Japanese, "列グループの移動 (Tab)", "Move column group (Tab)")
+                Case Keys.Up, Keys.Down, Keys.Left, Keys.Right : Return If(Japanese, "ノーツ移動・スクロール (矢印キー)", "Move notes / scroll (arrow keys)")
+                Case Keys.Delete : Return If(Japanese, "ノーツ削除 (Delete)", "Delete notes (Delete)")
+            End Select
+        End If
+
+        Return ""
     End Function
 End Class

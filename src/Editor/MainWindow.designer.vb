@@ -237,6 +237,10 @@ Partial Class MainWindow
         Me.DefinitionContextColorSeparator = New System.Windows.Forms.ToolStripSeparator()
         Me.DefinitionContextSetNoteColor = New System.Windows.Forms.ToolStripMenuItem()
         Me.DefinitionContextResetNoteColor = New System.Windows.Forms.ToolStripMenuItem()
+        Me.DefinitionContextGroupSeparator = New System.Windows.Forms.ToolStripSeparator()
+        Me.DefinitionContextGroupAssign = New System.Windows.Forms.ToolStripMenuItem()
+        Me.DefinitionContextGroupColor = New System.Windows.Forms.ToolStripMenuItem()
+        Me.DefinitionContextGroupRemove = New System.Windows.Forms.ToolStripMenuItem()
         Me.BeatContextMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
         Me.BeatContextInsert = New System.Windows.Forms.ToolStripMenuItem()
         Me.BeatContextDelete = New System.Windows.Forms.ToolStripMenuItem()
@@ -1408,6 +1412,7 @@ Partial Class MainWindow
         'LWAV
         '
         Me.LWAV.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.LWAV.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed
         Me.LWAV.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.LWAV.IntegralHeight = False
         Me.LWAV.ItemHeight = 14
@@ -3179,9 +3184,9 @@ Partial Class MainWindow
         '
         'DefinitionContextMenu
         '
-        Me.DefinitionContextMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.DefinitionContextDelete, Me.DefinitionContextColorSeparator, Me.DefinitionContextSetNoteColor, Me.DefinitionContextResetNoteColor})
+        Me.DefinitionContextMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.DefinitionContextDelete, Me.DefinitionContextColorSeparator, Me.DefinitionContextSetNoteColor, Me.DefinitionContextResetNoteColor, Me.DefinitionContextGroupSeparator, Me.DefinitionContextGroupAssign, Me.DefinitionContextGroupColor, Me.DefinitionContextGroupRemove})
         Me.DefinitionContextMenu.Name = "DefinitionContextMenu"
-        Me.DefinitionContextMenu.Size = New System.Drawing.Size(105, 76)
+        Me.DefinitionContextMenu.Size = New System.Drawing.Size(105, 150)
         '
         'DefinitionContextDelete
         '
@@ -3202,6 +3207,26 @@ Partial Class MainWindow
         '
         Me.DefinitionContextResetNoteColor.Name = "DefinitionContextResetNoteColor"
         Me.DefinitionContextResetNoteColor.Size = New System.Drawing.Size(104, 22)
+        '
+        'DefinitionContextGroupSeparator
+        '
+        Me.DefinitionContextGroupSeparator.Name = "DefinitionContextGroupSeparator"
+        Me.DefinitionContextGroupSeparator.Size = New System.Drawing.Size(101, 6)
+        '
+        'DefinitionContextGroupAssign
+        '
+        Me.DefinitionContextGroupAssign.Name = "DefinitionContextGroupAssign"
+        Me.DefinitionContextGroupAssign.Size = New System.Drawing.Size(104, 22)
+        '
+        'DefinitionContextGroupColor
+        '
+        Me.DefinitionContextGroupColor.Name = "DefinitionContextGroupColor"
+        Me.DefinitionContextGroupColor.Size = New System.Drawing.Size(104, 22)
+        '
+        'DefinitionContextGroupRemove
+        '
+        Me.DefinitionContextGroupRemove.Name = "DefinitionContextGroupRemove"
+        Me.DefinitionContextGroupRemove.Size = New System.Drawing.Size(104, 22)
         '
         'BeatContextMenu
         '

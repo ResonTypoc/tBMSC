@@ -380,7 +380,11 @@ Partial Public Class MainWindow
                     ' ミュート中のレーンは文字を赤にする
                     Dim xMuted As Boolean = MutedColumns.Contains(xI1)
                     Dim xTitleBrush As Brush = vo.ColumnTitle
-                    If xMuted Then xTitleBrush = Brushes.Red
+                    If xMuted Then
+                        xTitleBrush = Brushes.Red
+                    ElseIf SoloColumns.Contains(xI1) Then
+                        xTitleBrush = Brushes.Gold
+                    End If
 
                     e1.Graphics.DrawString(nTitle(xI1), vo.ColumnTitleFont, xTitleBrush, xTitleX, 0)
 

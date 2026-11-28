@@ -55,6 +55,7 @@ Partial Public Class MainWindow
 
 #End Region
 
+
 #Region "Alt+drag audition"
 
     Private AuditionActive As Boolean = False
@@ -62,12 +63,19 @@ Partial Public Class MainWindow
     Private AuditionPanelIndex As Integer = 0
     Private ReadOnly AuditionPrevious As New HashSet(Of Integer)
 
+    ''' <summary>Alt+Shift+ドラッグの範囲指定モードか。</summary>
+    Private AuditionRangeMode As Boolean = False
+    Private AuditionRangeStartV As Double = 0
+
     ''' <summary>Alt試聴でミュート中のレーン(列番号)。</summary>
     Private ReadOnly MutedColumns As New HashSet(Of Integer)
 
+    ''' <summary>Alt試聴でソロ中のレーン。1つでもあれば、ソロのレーンだけが鳴る。</summary>
+    Private ReadOnly SoloColumns As New HashSet(Of Integer)
+
     ''' <summary>
-    ''' 列名(A1, B1など)の表示エリアをクリックしたとき、その列のAlt試聴ミュートを切り替える。
-    ''' 切り替えたら True を返す。
+    ''' 列名(A1, B1など)の表示エリアをクリックしたとき、その列のミュート(通常クリック)、
+    ''' またはソロ(Shift+クリック)を切り替える。切り替えたら True を返す。
     ''' </summary>
     Private Function TryToggleColumnMute(ByVal e As MouseEventArgs, ByVal xHS As Long) As Boolean
         If Not gShowC Then Return False
@@ -83,16 +91,32 @@ Partial Public Class MainWindow
         Dim xPos As Double = e.X / gxWidth + xHS
         If xPos < nLeft(xColumn) OrElse xPos >= nLeft(xColumn) + GetColumnWidth(xColumn) Then Return False
 
-        If Not MutedColumns.Remove(xColumn) Then MutedColumns.Add(xColumn)
+        Dim xTarget As HashSet(Of Integer) = If(My.Computer.Keyboard.ShiftKeyDown, SoloColumns, MutedColumns)
+        If Not xTarget.Remove(xColumn) Then xTarget.Add(xColumn)
+
+        SaveWavNoteColors()
         RefreshPanelAll()
         Return True
     End Function
 
-    ''' <summary>Alt試聴中、カーソルの時間位置に薄い線を引く。</summary>
+    ''' <summary>Alt試聴中、カーソルの時間位置に薄い線(範囲指定中は帯も)を引く。</summary>
     Private Sub DrawAuditionLine(ByVal xIndex As Integer, ByVal e1 As BufferedGraphics, ByVal xTWidth As Integer, ByVal xTHeight As Integer, ByVal xVS As Integer)
         If Not AuditionActive OrElse xIndex <> AuditionPanelIndex Then Return
 
         Dim xY As Integer = NoteRowToPanelHeight(AuditionLastV, xVS, xTHeight)
+
+        If AuditionRangeMode Then
+            Dim xY0 As Integer = NoteRowToPanelHeight(AuditionRangeStartV, xVS, xTHeight)
+            Dim xTop As Integer = Math.Min(xY, xY0)
+            Dim xBottom As Integer = Math.Max(xY, xY0)
+            Using xBrush As New SolidBrush(Color.FromArgb(50, 0, 200, 255))
+                e1.Graphics.FillRectangle(xBrush, 0, xTop, xTWidth, Math.Max(1, xBottom - xTop))
+            End Using
+            Using xPen As New Pen(Color.FromArgb(120, 0, 200, 255), 2.0F)
+                e1.Graphics.DrawLine(xPen, 0, xY0, xTWidth, xY0)
+            End Using
+        End If
+
         Using xPen As New Pen(Color.FromArgb(120, 0, 200, 255), 2.0F)
             e1.Graphics.DrawLine(xPen, 0, xY, xTWidth, xY)
         End Using
@@ -108,21 +132,62 @@ Partial Public Class MainWindow
         AuditionPanelIndex = PanelFocus
         AuditionPrevious.Clear()
         AuditionLastV = AuditionVPosition(e, xVS, xHeight)
-        PlayNotesBetween(AuditionLastV, AuditionLastV)
+
+        ' Alt+Shift+ドラッグ: 範囲を選び、離した瞬間に範囲内をまとめて鳴らす
+        AuditionRangeMode = My.Computer.Keyboard.ShiftKeyDown
+        AuditionRangeStartV = AuditionLastV
+
+        If Not AuditionRangeMode Then PlayNotesBetween(AuditionLastV, AuditionLastV)
         RefreshPanelAll()
     End Sub
 
     Private Sub ContinueAudition(ByVal e As MouseEventArgs, ByVal xVS As Long, ByVal xHeight As Integer)
         Dim xV As Double = AuditionVPosition(e, xVS, xHeight)
-        PlayNotesBetween(AuditionLastV, xV)
+        If Not AuditionRangeMode Then PlayNotesBetween(AuditionLastV, xV)
         AuditionLastV = xV
         RefreshPanelAll()
     End Sub
 
     Private Sub EndAudition()
+        If AuditionRangeMode Then
+            Dim xTol As Double = 1.0 / gxHeight
+            PlayNotesInRange(Math.Min(AuditionRangeStartV, AuditionLastV) - xTol, Math.Max(AuditionRangeStartV, AuditionLastV) + xTol)
+        End If
+
         AuditionActive = False
+        AuditionRangeMode = False
         AuditionPrevious.Clear()
         RefreshPanelAll()
+    End Sub
+
+    ''' <summary>Alt試聴で鳴らす対象のノーツか(ミュート・ソロ・Ctrl+AltのBGM除外を反映)。</summary>
+    Private Function IsAuditionTarget(ByVal xNote As Note) As Boolean
+        If xNote.Landmine OrElse Not IsColumnSound(xNote.ColumnIndex) Then Return False
+        If Not nEnabled(xNote.ColumnIndex) Then Return False
+
+        ' Ctrl+Alt のときは BGM レーンを対象外にする
+        If My.Computer.Keyboard.CtrlKeyDown AndAlso xNote.ColumnIndex >= niB Then Return False
+
+        If MutedColumns.Contains(xNote.ColumnIndex) Then Return False
+        If SoloColumns.Count > 0 AndAlso Not SoloColumns.Contains(xNote.ColumnIndex) Then Return False
+        Return True
+    End Function
+
+    ''' <summary>範囲内の対象ノーツを、重ねて一斉に鳴らす(範囲指定の試聴)。</summary>
+    Private Sub PlayNotesInRange(ByVal xLo As Double, ByVal xHi As Double)
+        Dim xFiles As New List(Of String)
+        Dim xSeen As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+
+        For xI As Integer = 0 To UBound(Notes)
+            Dim xNote As Note = Notes(xI)
+            If xNote.VPosition < xLo OrElse xNote.VPosition > xHi Then Continue For
+            If Not IsAuditionTarget(xNote) Then Continue For
+
+            Dim xPath As String = ResolvePreviewWavPath(xNote)
+            If xPath <> "" AndAlso xSeen.Add(xPath) Then xFiles.Add(xPath)
+        Next
+
+        If xFiles.Count > 0 Then Audio.PlayMany(xFiles)
     End Sub
 
     ''' <summary>
@@ -140,16 +205,10 @@ Partial Public Class MainWindow
         Dim xFiles As New List(Of String)
         Dim xSeen As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
 
-        ' Ctrl+Alt のときは BGM レーンを対象外にする
-        Dim xExcludeBgm As Boolean = My.Computer.Keyboard.CtrlKeyDown
-
         For xI As Integer = 0 To UBound(Notes)
             Dim xNote As Note = Notes(xI)
             If xNote.VPosition < xLo OrElse xNote.VPosition > xHi Then Continue For
-            If xNote.Landmine OrElse Not IsColumnSound(xNote.ColumnIndex) Then Continue For
-            If Not nEnabled(xNote.ColumnIndex) Then Continue For
-            If xExcludeBgm AndAlso xNote.ColumnIndex >= niB Then Continue For
-            If MutedColumns.Contains(xNote.ColumnIndex) Then Continue For
+            If Not IsAuditionTarget(xNote) Then Continue For
 
             If xNote.VPosition >= xCursorLo AndAlso xNote.VPosition <= xCursorHi Then xCurrent.Add(xI)
             If AuditionPrevious.Contains(xI) Then Continue For

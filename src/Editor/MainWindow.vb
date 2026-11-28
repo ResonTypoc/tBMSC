@@ -414,6 +414,10 @@ Public Class MainWindow
     Private DefinitionContextColorSeparator As ToolStripSeparator
     Private DefinitionContextSetNoteColor As ToolStripMenuItem
     Private DefinitionContextResetNoteColor As ToolStripMenuItem
+    Private DefinitionContextGroupSeparator As ToolStripSeparator
+    Private DefinitionContextGroupAssign As ToolStripMenuItem
+    Private DefinitionContextGroupColor As ToolStripMenuItem
+    Private DefinitionContextGroupRemove As ToolStripMenuItem
     Private DefinitionContextList As ListBox
     Private BeatContextMenu As ContextMenuStrip
     Private BeatContextInsert As ToolStripMenuItem
@@ -1782,6 +1786,12 @@ Public Class MainWindow
         DefinitionContextResetNoteColor.Text = If(xJa, "ノーツ色をリセット", "Reset Note Color")
         AddHandler DefinitionContextSetNoteColor.Click, AddressOf DefinitionContextSetNoteColor_Click
         AddHandler DefinitionContextResetNoteColor.Click, AddressOf DefinitionContextResetNoteColor_Click
+        DefinitionContextGroupAssign.Text = If(xJa, "グループに登録...", "Add to Color Group...")
+        DefinitionContextGroupColor.Text = If(xJa, "グループの色を変更...", "Change Group Color...")
+        DefinitionContextGroupRemove.Text = If(xJa, "グループから外す", "Remove from Group")
+        AddHandler DefinitionContextGroupAssign.Click, AddressOf DefinitionContextGroupAssign_Click
+        AddHandler DefinitionContextGroupColor.Click, AddressOf DefinitionContextGroupColor_Click
+        AddHandler DefinitionContextGroupRemove.Click, AddressOf DefinitionContextGroupRemove_Click
         AddHandler LWAV.MouseDown, AddressOf DefinitionList_MouseDown
         AddHandler LBMP.MouseDown, AddressOf DefinitionList_MouseDown
     End Sub
@@ -1797,6 +1807,16 @@ Public Class MainWindow
         DefinitionContextResetNoteColor.Visible = xIsWav
         DefinitionContextSetNoteColor.Enabled = xIsWav AndAlso LWAV.SelectedIndices.Count > 0
         DefinitionContextResetNoteColor.Enabled = xIsWav AndAlso LWAV.SelectedIndices.Count > 0
+
+        Dim xHasSelection As Boolean = xIsWav AndAlso LWAV.SelectedIndices.Count > 0
+        Dim xInGroup As Boolean = xHasSelection AndAlso SelectedWavGroupName() <> ""
+        DefinitionContextGroupSeparator.Visible = xIsWav
+        DefinitionContextGroupAssign.Visible = xIsWav
+        DefinitionContextGroupColor.Visible = xIsWav
+        DefinitionContextGroupRemove.Visible = xIsWav
+        DefinitionContextGroupAssign.Enabled = xHasSelection
+        DefinitionContextGroupColor.Enabled = xInGroup
+        DefinitionContextGroupRemove.Enabled = xInGroup
     End Sub
 
     Private Sub DefinitionList_MouseDown(ByVal sender As Object, ByVal e As MouseEventArgs)
