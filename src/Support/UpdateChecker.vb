@@ -13,7 +13,7 @@ Public Class UpdateCheckResult
 End Class
 
 Public NotInheritable Class UpdateChecker
-    Private Const LatestReleaseApiUrl As String = "https://api.github.com/repos/nyoro-wrl/nBMSC/releases/latest"
+    Private Const LatestReleaseApiUrl As String = "https://api.github.com/repos/ResonTypoc/tBMSC/releases/latest"
     Private Shared ReadOnly LatestReleaseHttpClient As HttpClient = CreateLatestReleaseHttpClient()
 
     Private Sub New()
@@ -93,7 +93,7 @@ Public NotInheritable Class UpdateChecker
     Private Shared Function CreateLatestReleaseHttpClient() As HttpClient
         Dim xClient As New HttpClient()
         xClient.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json")
-        xClient.DefaultRequestHeaders.UserAgent.ParseAdd("nBMSC")
+        xClient.DefaultRequestHeaders.UserAgent.ParseAdd("tBMSC")
         xClient.DefaultRequestHeaders.TryAddWithoutValidation("X-GitHub-Api-Version", "2022-11-28")
 
         Return xClient

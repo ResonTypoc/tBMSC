@@ -7,7 +7,7 @@ Imports nBMSC.Editor
 
 Public Class MainWindow
 
-    Private Const WebsiteUrl As String = "https://github.com/nyoro-wrl/nBMSC"
+    Private Const WebsiteUrl As String = "https://github.com/ResonTypoc/tBMSC"
 
     'Public Structure MARGINS
     '    Public Left As Integer
@@ -1080,6 +1080,7 @@ Public Class MainWindow
         InitializeSplitPanes()
         ApplyToolbarLayoutRules()
         Audio.Initialize()
+        InitializeTbmscPrefs()
     End Sub
 
     Private Sub InitializeOptionWheelBlockers()
@@ -1131,6 +1132,7 @@ Public Class MainWindow
         AddHandler EditorContextModify.Click, AddressOf POBModify_Click
         AddHandler EditorContextMirror.Click, AddressOf POBMirror_Click
         AddHandler EditorContextCloseSplitView.Click, AddressOf EditorContextCloseSplitView_Click
+        AddHandler EditorContextSetColumnName.Click, AddressOf EditorContextSetColumnName_Click
     End Sub
 
     Private Sub EditorContextMenu_Opening(ByVal sender As Object, ByVal e As System.ComponentModel.CancelEventArgs)
@@ -1179,6 +1181,8 @@ Public Class MainWindow
         Dim xCanCloseSplitView As Boolean = EditorContextPanelIndex > MainPanelIndex AndAlso IsValidPanelIndex(EditorContextPanelIndex)
         EditorContextCloseSplitView.Visible = xCanCloseSplitView
         EditorContextSplitViewSeparator.Visible = xCanCloseSplitView
+
+        UpdateColumnNameMenu()
     End Sub
 
     Private Sub CopyMenuItem(ByVal xTarget As ToolStripMenuItem, ByVal xSource As ToolStripMenuItem, Optional ByVal xCopyImage As Boolean = False)
@@ -1263,6 +1267,7 @@ Public Class MainWindow
         SetToolbarShortcutText(TBStop, "F7")
         If CGSnap IsNot Nothing Then CGSnap.Text = AppendShortcutText(CGSnap.Text, "G")
         If CGDisableVertical IsNot Nothing Then CGDisableVertical.Text = AppendShortcutText(CGDisableVertical.Text, "D")
+        If KeyBindingEntries.Count > 0 Then UpdateToolbarShortcutTexts()
         RefreshGridSnapToolbar()
         RefreshDisableVerticalToolbar()
     End Sub
@@ -4460,7 +4465,7 @@ Public Class MainWindow
         RefreshDefinitionLists()
 
         SetFileName("Untitled.bms")
-        WavNoteColors.Clear()
+        ClearChartDecorations()
         SetIsSaved(True)
         CalculateTotalPlayableNotes()
         CalculateGreatestVPosition()
@@ -4664,7 +4669,7 @@ Public Class MainWindow
                 CheckLoadCanceled(xProgress)
                 ResetChartTextEncoding()
                 OpenNBMSC(xPath)
-                WavNoteColors.Clear()
+                ClearChartDecorations()
                 ReportLoadProgress(xProgress, "Done", 100, True)
                 InitPath = ExcludeFileName(xPath)
                 NewRecent(xPath)
@@ -5181,7 +5186,7 @@ EndSearch:
         RefreshDefinitionLists()
 
         SetFileName("Untitled.bms")
-        WavNoteColors.Clear()
+        ClearChartDecorations()
         SetIsSaved(True)
         'pIsSaved.Visible = Not IsSaved
 
@@ -5223,7 +5228,7 @@ EndSearch:
         THBPM.Value = 120
 
         SetFileName("Untitled.bms")
-        WavNoteColors.Clear()
+        ClearChartDecorations()
         SetIsSaved(True)
         'pIsSaved.Visible = Not IsSaved
 
@@ -5306,7 +5311,7 @@ EndSearch:
         SetFileName("Imported_" & GetFileName(xDOpen.FileName))
         ResetChartTextEncoding()
         OpenNBMSC(xDOpen.FileName)
-        WavNoteColors.Clear()
+        ClearChartDecorations()
         NewRecent(xDOpen.FileName)
         SetIsSaved(False)
         'pIsSaved.Visible = Not IsSaved

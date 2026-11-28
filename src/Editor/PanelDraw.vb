@@ -371,7 +371,16 @@ Partial Public Class MainWindow
             For Each xI1 In ThemeColumnDisplayOrder(gColumns)
                 If (nLeft(xI1) + GetColumnWidth(xI1)) * gxWidth - xHS * gxWidth + 1 < 0 Then Continue For
                 If nLeft(xI1) * gxWidth - xHS * gxWidth + 1 > xTWidth Then Continue For
-                If GetColumnWidth(xI1) > 0 Then e1.Graphics.DrawString(nTitle(xI1), vo.ColumnTitleFont, vo.ColumnTitle, nLeft(xI1) * gxWidth - xHS * gxWidth, 0)
+                If GetColumnWidth(xI1) > 0 Then
+                    Dim xTitleX As Single = nLeft(xI1) * gxWidth - xHS * gxWidth
+                    e1.Graphics.DrawString(nTitle(xI1), vo.ColumnTitleFont, vo.ColumnTitle, xTitleX, 0)
+
+                    ' 列名(B1などの下に、同じフォントサイズで改行して表示)
+                    Dim xColumnName As String = Nothing
+                    If ColumnNames.TryGetValue(xI1, xColumnName) AndAlso xColumnName <> "" Then
+                        e1.Graphics.DrawString(xColumnName, vo.ColumnTitleFont, vo.ColumnTitle, xTitleX, vo.ColumnTitleFont.GetHeight(e1.Graphics))
+                    End If
+                End If
             Next
         End If
 

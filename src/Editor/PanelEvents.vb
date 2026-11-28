@@ -994,6 +994,7 @@ Partial Public Class MainWindow
 
     Private Sub PMainInMouseDown(ByVal sender As Object, ByVal e As System.Windows.Forms.MouseEventArgs) Handles PMainIn.MouseDown, PMainInL.MouseDown, PMainInR.MouseDown
         tempFirstMouseDown = FirstClickDisabled And Not sender.Focused
+        HideNoteToolTip()
 
         PanelFocus = sender.Tag
         If Not IsValidPanelIndex(PanelFocus) Then Return
@@ -1012,6 +1013,12 @@ Partial Public Class MainWindow
 
         Select Case e.Button
             Case Windows.Forms.MouseButtons.Left
+                ' Alt+ドラッグ: カーソル位置の時間にあるノーツ(BGM含む)をまとめて試聴する
+                If My.Computer.Keyboard.AltKeyDown Then
+                    BeginAudition(e, xVS, xHeight)
+                    Exit Select
+                End If
+
                 If tempFirstMouseDown And Not TBTimeSelect.Checked Then RefreshPanelAll() : Exit Select
 
                 KMouseOver = -1
@@ -1547,6 +1554,7 @@ Partial Public Class MainWindow
 
     Private Sub PMainInMouseLeave(ByVal sender As Object, ByVal e As System.EventArgs) Handles PMainIn.MouseLeave, PMainInL.MouseLeave, PMainInR.MouseLeave
         KMouseOver = -1
+        HideNoteToolTip()
         'KMouseDown = -1
         ReDim SelectedNotes(-1)
         TempVPosition = -1
@@ -1572,6 +1580,11 @@ Partial Public Class MainWindow
 
         If MiddleButtonClicked Then Return
 
+        If AuditionActive Then
+            ContinueAudition(e, xVS, xHeight)
+            Return
+        End If
+
         Select Case e.Button
             Case MouseButtons.None
                 'If K Is Nothing Then Exit Select
@@ -1583,6 +1596,7 @@ Partial Public Class MainWindow
                 Dim xMouseRemainInSameRegion As Boolean = False
 
                 Dim foundNoteIndex As Integer = GetTopmostNoteAt(e, xHS, xVS, xHeight)
+                UpdateNoteToolTip(DirectCast(sender, Control), foundNoteIndex, e)
                 If foundNoteIndex >= 0 Then
                     xMouseRemainInSameRegion = foundNoteIndex = KMouseOver
                     If NTInput Then
@@ -2227,6 +2241,7 @@ Partial Public Class MainWindow
 
 
     Private Sub PMainInMouseUp(ByVal sender As Object, ByVal e As MouseEventArgs) Handles PMainIn.MouseUp, PMainInL.MouseUp, PMainInR.MouseUp
+        If AuditionActive Then EndAudition()
         tempX = 0
         tempY = 0
         tempV = 0

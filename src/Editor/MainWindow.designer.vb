@@ -387,6 +387,12 @@ Partial Class MainWindow
         Me.TBPlayB = New System.Windows.Forms.ToolStripButton()
         Me.TBPlay = New System.Windows.Forms.ToolStripButton()
         Me.TBStop = New System.Windows.Forms.ToolStripButton()
+        Me.TBVolumeLabel = New System.Windows.Forms.ToolStripLabel()
+        Me.TBVolumeTrack = New System.Windows.Forms.TrackBar()
+        Me.TBVolumeHost = New System.Windows.Forms.ToolStripControlHost(Me.TBVolumeTrack)
+        Me.mnKeyBindings = New System.Windows.Forms.ToolStripMenuItem()
+        Me.EditorContextColumnNameSeparator = New System.Windows.Forms.ToolStripSeparator()
+        Me.EditorContextSetColumnName = New System.Windows.Forms.ToolStripMenuItem()
         Me.ToolStripSeparatorGridStart = New System.Windows.Forms.ToolStripSeparator()
         Me.TBGridDivideLabel = New System.Windows.Forms.ToolStripLabel()
         Me.TBGridDivide = New System.Windows.Forms.ToolStripComboBox()
@@ -3009,7 +3015,7 @@ Partial Class MainWindow
         '
         'EditorContextMenu
         '
-        Me.EditorContextMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.EditorContextPlayB, Me.EditorContextPlay, Me.EditorContextPlaySeparator, Me.EditorContextInsert, Me.EditorContextRemove, Me.EditorContextEditSeparator, Me.EditorContextCut, Me.EditorContextCopy, Me.EditorContextPaste, Me.EditorContextDelete, Me.EditorContextConvertSeparator, Me.EditorContextHidden, Me.EditorContextLandmine, Me.EditorContextVisible, Me.EditorContextHiddenVisible, Me.EditorContextNormalLandmine, Me.EditorContextModifySeparator, Me.EditorContextModify, Me.EditorContextMirror, Me.EditorContextSplitViewSeparator, Me.EditorContextCloseSplitView})
+        Me.EditorContextMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.EditorContextPlayB, Me.EditorContextPlay, Me.EditorContextPlaySeparator, Me.EditorContextInsert, Me.EditorContextRemove, Me.EditorContextEditSeparator, Me.EditorContextCut, Me.EditorContextCopy, Me.EditorContextPaste, Me.EditorContextDelete, Me.EditorContextConvertSeparator, Me.EditorContextHidden, Me.EditorContextLandmine, Me.EditorContextVisible, Me.EditorContextHiddenVisible, Me.EditorContextNormalLandmine, Me.EditorContextModifySeparator, Me.EditorContextModify, Me.EditorContextMirror, Me.EditorContextSplitViewSeparator, Me.EditorContextCloseSplitView, Me.EditorContextColumnNameSeparator, Me.EditorContextSetColumnName})
         Me.EditorContextMenu.Name = "EditorContextMenu"
         Me.EditorContextMenu.ShowImageMargin = True
         Me.EditorContextMenu.Size = New System.Drawing.Size(221, 386)
@@ -3119,6 +3125,46 @@ Partial Class MainWindow
         Me.EditorContextCloseSplitView.Name = "EditorContextCloseSplitView"
         Me.EditorContextCloseSplitView.Size = New System.Drawing.Size(220, 22)
         Me.EditorContextCloseSplitView.Text = "Close Splitter"
+        '
+        'EditorContextColumnNameSeparator
+        '
+        Me.EditorContextColumnNameSeparator.Name = "EditorContextColumnNameSeparator"
+        Me.EditorContextColumnNameSeparator.Size = New System.Drawing.Size(217, 6)
+        '
+        'EditorContextSetColumnName
+        '
+        Me.EditorContextSetColumnName.Name = "EditorContextSetColumnName"
+        Me.EditorContextSetColumnName.Size = New System.Drawing.Size(220, 22)
+        Me.EditorContextSetColumnName.Text = "Set Column Name..."
+        '
+        'mnKeyBindings
+        '
+        Me.mnKeyBindings.Name = "mnKeyBindings"
+        Me.mnKeyBindings.Size = New System.Drawing.Size(220, 22)
+        Me.mnKeyBindings.Text = "Key Bindings..."
+        '
+        'TBVolumeLabel
+        '
+        Me.TBVolumeLabel.Name = "TBVolumeLabel"
+        Me.TBVolumeLabel.Size = New System.Drawing.Size(26, 22)
+        Me.TBVolumeLabel.Text = "Vol"
+        '
+        'TBVolumeTrack
+        '
+        Me.TBVolumeTrack.AutoSize = False
+        Me.TBVolumeTrack.LargeChange = 10
+        Me.TBVolumeTrack.Maximum = 100
+        Me.TBVolumeTrack.Name = "TBVolumeTrack"
+        Me.TBVolumeTrack.Size = New System.Drawing.Size(90, 22)
+        Me.TBVolumeTrack.SmallChange = 5
+        Me.TBVolumeTrack.TickStyle = System.Windows.Forms.TickStyle.None
+        Me.TBVolumeTrack.Value = 100
+        '
+        'TBVolumeHost
+        '
+        Me.TBVolumeHost.AutoSize = False
+        Me.TBVolumeHost.Name = "TBVolumeHost"
+        Me.TBVolumeHost.Size = New System.Drawing.Size(90, 22)
         '
         'DefinitionContextMenu
         '
@@ -3647,7 +3693,7 @@ Partial Class MainWindow
         '
         'mnOptions
         '
-        Me.mnOptions.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.mnNTInput, Me.mnErrorCheck, Me.mnPreviewOnClick, Me.mnShowFileName, Me.mnChangePlaySide, Me.mnWavIncrease, Me.mnSlashGrid, Me.ToolStripSeparator20, Me.mnGOptions, Me.mnThemeOptions, Me.mnPOptions, Me.mnLanguage})
+        Me.mnOptions.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.mnNTInput, Me.mnErrorCheck, Me.mnPreviewOnClick, Me.mnShowFileName, Me.mnChangePlaySide, Me.mnWavIncrease, Me.mnSlashGrid, Me.ToolStripSeparator20, Me.mnGOptions, Me.mnThemeOptions, Me.mnPOptions, Me.mnKeyBindings, Me.mnLanguage})
         Me.mnOptions.Name = "mnOptions"
         Me.mnOptions.Size = New System.Drawing.Size(61, 19)
         Me.mnOptions.Text = "&Options"
@@ -3922,7 +3968,7 @@ Partial Class MainWindow
         Me.TBMain.AccessibleRole = System.Windows.Forms.AccessibleRole.ToolBar
         Me.TBMain.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch
         Me.TBMain.Dock = System.Windows.Forms.DockStyle.None
-        Me.TBMain.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.TBSave, Me.ToolStripSeparator1, Me.TBUndo, Me.TBRedo, Me.ToolStripSeparator2, Me.TBTimeSelect, Me.TBSelect, Me.TBWrite, Me.ToolStripSeparator3, Me.TBPlayer, Me.TBPlayB, Me.TBPlay, Me.TBStop, Me.ToolStripSeparator4, Me.TBGridDivideLabel, Me.TBGridDivide, Me.TBGridSubLabel, Me.TBGridSub, Me.ToolStripSeparatorGridScale, Me.TBGridHeightLabel, Me.TBGridHeight, Me.TBGridWidthLabel, Me.TBGridWidth, Me.ToolStripSeparatorDisableVertical, Me.TBDisableVertical, Me.TBGridSnap, Me.ToolStripSeparatorSplitView, Me.TBAddSplitView, Me.TBRemoveSplitView, Me.TBSyncSplitViewScroll, Me.ToolStripSeparatorSidePanel, Me.TBSidePanel})
+        Me.TBMain.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.TBSave, Me.ToolStripSeparator1, Me.TBUndo, Me.TBRedo, Me.ToolStripSeparator2, Me.TBTimeSelect, Me.TBSelect, Me.TBWrite, Me.ToolStripSeparator3, Me.TBPlayer, Me.TBPlayB, Me.TBPlay, Me.TBStop, Me.TBVolumeLabel, Me.TBVolumeHost, Me.ToolStripSeparator4, Me.TBGridDivideLabel, Me.TBGridDivide, Me.TBGridSubLabel, Me.TBGridSub, Me.ToolStripSeparatorGridScale, Me.TBGridHeightLabel, Me.TBGridHeight, Me.TBGridWidthLabel, Me.TBGridWidth, Me.ToolStripSeparatorDisableVertical, Me.TBDisableVertical, Me.TBGridSnap, Me.ToolStripSeparatorSplitView, Me.TBAddSplitView, Me.TBRemoveSplitView, Me.TBSyncSplitViewScroll, Me.ToolStripSeparatorSidePanel, Me.TBSidePanel})
         Me.TBMain.Location = New System.Drawing.Point(3, 23)
         Me.TBMain.Name = "TBMain"
         Me.TBMain.Size = New System.Drawing.Size(276, 25)
@@ -5307,6 +5353,12 @@ Partial Class MainWindow
     Friend WithEvents TBPlayB As System.Windows.Forms.ToolStripButton
     Friend WithEvents TBPlay As System.Windows.Forms.ToolStripButton
     Friend WithEvents TBStop As System.Windows.Forms.ToolStripButton
+    Friend WithEvents TBVolumeLabel As System.Windows.Forms.ToolStripLabel
+    Friend WithEvents TBVolumeTrack As System.Windows.Forms.TrackBar
+    Friend WithEvents TBVolumeHost As System.Windows.Forms.ToolStripControlHost
+    Friend WithEvents mnKeyBindings As System.Windows.Forms.ToolStripMenuItem
+    Friend WithEvents EditorContextColumnNameSeparator As System.Windows.Forms.ToolStripSeparator
+    Friend WithEvents EditorContextSetColumnName As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents POptions As System.Windows.Forms.Panel
     Friend WithEvents POHeader As System.Windows.Forms.Panel
     Friend WithEvents POGrid As System.Windows.Forms.Panel

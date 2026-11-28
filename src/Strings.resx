@@ -454,7 +454,7 @@
     <value>Error changing file type association:</value>
   </data>
   <data name="Messages.FileAssociationPrompt" xml:space="preserve">
-    <value>Do you want to set nBMSC as default program to all {} files?</value>
+    <value>Do you want to set tBMSC as default program to all {} files?</value>
   </data>
   <data name="Messages.GoToMeasureTitle" xml:space="preserve">
     <value>Enter Measure</value>

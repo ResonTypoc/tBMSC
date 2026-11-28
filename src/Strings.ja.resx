@@ -448,7 +448,7 @@
     <value>関連づけ変更エラー：</value>
   </data>
   <data name="Messages.FileAssociationPrompt" xml:space="preserve">
-    <value>nBMSC を {} ファイルの既定プログラムにしますか。</value>
+    <value>tBMSC を {} ファイルの既定プログラムにしますか。</value>
   </data>
   <data name="Messages.GoToMeasureTitle" xml:space="preserve">
     <value>小節へ移動</value>

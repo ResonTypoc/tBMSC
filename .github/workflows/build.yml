@@ -56,7 +56,7 @@ jobs:
       - name: Verify Release output
         shell: pwsh
         run: |
-          $exePath = 'src/bin/Release/nBMSC.exe'
+          $exePath = 'src/bin/Release/tBMSC.exe'
           if (-not (Test-Path $exePath)) {
             throw "Release executable was not found: $exePath"
           }

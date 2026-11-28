@@ -166,23 +166,23 @@ Public Class OpGeneral
     End Sub
 
     Private Sub TBAssociate_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles TBAssociate.Click
-        Associate(".bms", "nBMSC.BMS", Strings.FileAssociation.BMS, False)
+        Associate(".bms", "tBMSC.BMS", Strings.FileAssociation.BMS, False)
     End Sub
 
     Private Sub TBAssociateNBMSC_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles TBAssociateNBMSC.Click
-        Associate(".nbmsc", "nBMSC.NBMSC", Strings.FileAssociation.NBMSC, True)
+        Associate(".nbmsc", "tBMSC.NBMSC", Strings.FileAssociation.NBMSC, True)
     End Sub
 
     Private Sub TBAssociateBME_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles TBAssociateBME.Click
-        Associate(".bme", "nBMSC.BME", Strings.FileAssociation.BME, False)
+        Associate(".bme", "tBMSC.BME", Strings.FileAssociation.BME, False)
     End Sub
 
     Private Sub TBAssociateBML_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles TBAssociateBML.Click
-        Associate(".bml", "nBMSC.BML", Strings.FileAssociation.BML, False)
+        Associate(".bml", "tBMSC.BML", Strings.FileAssociation.BML, False)
     End Sub
 
     Private Sub TBAssociatePMS_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles TBAssociatePMS.Click
-        Associate(".pms", "nBMSC.PMS", Strings.FileAssociation.PMS, False)
+        Associate(".pms", "tBMSC.PMS", Strings.FileAssociation.PMS, False)
     End Sub
 
     Private Sub Associate(ByVal xExt As String, ByVal xClass As String, ByVal xDescription As String, ByVal isNBMSC As Boolean)

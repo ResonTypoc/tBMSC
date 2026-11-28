@@ -7,6 +7,79 @@ Module Audio
     Dim Output As WasapiOut
     Dim Source As IWaveSource
 
+    ' 同時再生(Alt+ドラッグの試聴)用
+    Private Const MaxVoices As Integer = 48
+    Private ReadOnly Voices As New List(Of KeyValuePair(Of WasapiOut, IWaveSource))
+    Private _masterVolume As Single = 1.0F
+
+    ''' <summary>エディタ内プレビューの音量(0.0-1.0)。</summary>
+    Public Property MasterVolume As Single
+        Get
+            Return _masterVolume
+        End Get
+        Set(value As Single)
+            _masterVolume = Math.Max(0.0F, Math.Min(1.0F, value))
+            ApplyVolume(Output)
+            For Each xVoice In Voices
+                ApplyVolume(xVoice.Key)
+            Next
+        End Set
+    End Property
+
+    Private Sub ApplyVolume(ByVal xOut As WasapiOut)
+        If xOut Is Nothing Then Return
+        Try
+            xOut.Volume = _masterVolume
+        Catch
+            ' 初期化前などで設定できないときは次の再生時に適用する
+        End Try
+    End Sub
+
+    Private Sub PruneVoices(ByVal xAll As Boolean)
+        For xI As Integer = Voices.Count - 1 To 0 Step -1
+            Dim xVoice = Voices(xI)
+            Dim xDone As Boolean = xAll
+            Try
+                If Not xDone Then xDone = (xVoice.Key.PlaybackState = PlaybackState.Stopped)
+            Catch
+                xDone = True
+            End Try
+
+            If Not xDone Then Continue For
+            Try
+                xVoice.Key.Stop()
+                xVoice.Key.Dispose()
+                xVoice.Value.Dispose()
+            Catch
+            End Try
+            Voices.RemoveAt(xI)
+        Next
+    End Sub
+
+    ''' <summary>複数の音を重ねて同時に鳴らす。すでに鳴っている音は止めない。</summary>
+    Public Sub PlayMany(ByVal filenames As IEnumerable(Of String))
+        PruneVoices(False)
+
+        For Each xFile As String In filenames
+            If Voices.Count >= MaxVoices Then Exit For
+            If String.IsNullOrEmpty(xFile) Then Continue For
+
+            Dim xFn As String = CheckFilename(xFile)
+            If Not File.Exists(xFn) Then Continue For
+
+            Try
+                Dim xSrc As IWaveSource = CodecFactory.Instance.GetCodec(xFn)
+                Dim xOut As New WasapiOut()
+                xOut.Initialize(xSrc)
+                ApplyVolume(xOut)
+                xOut.Play()
+                Voices.Add(New KeyValuePair(Of WasapiOut, IWaveSource)(xOut, xSrc))
+            Catch
+                ' 読み込めない音は飛ばす
+            End Try
+        Next
+    End Sub
+
     Public Sub Initialize()
         Output = New WasapiOut()
         CodecFactory.Instance.Register("ogg", New CodecFactoryEntry(Function(s)
@@ -15,6 +88,7 @@ Module Audio
     End Sub
 
     Public Sub Finalize()
+        PruneVoices(True)
         Output.Stop()
         Output.Dispose()
         Output = Nothing
@@ -66,10 +140,12 @@ Module Audio
 
         Source = CodecFactory.Instance.GetCodec(fn)
         Output.Initialize(Source)
+        ApplyVolume(Output)
         Output.Play()
     End Sub
 
     Public Sub StopPlaying()
+        PruneVoices(True)
         Output.Stop()
     End Sub
 End Module

@@ -442,7 +442,7 @@
     <value>관련 변경 오류 : </value>
   </data>
   <data name="Messages.FileAssociationPrompt" xml:space="preserve">
-    <value>nBMSC를 {} 파일의 기본 프로그램으로 하시겠습니까?</value>
+    <value>tBMSC를 {} 파일의 기본 프로그램으로 하시겠습니까?</value>
   </data>
   <data name="Messages.GoToMeasureTitle" xml:space="preserve">
     <value>마디로 이동</value>

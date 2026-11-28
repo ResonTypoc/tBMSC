@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <StartupObject>nBMSC.My.MyApplication</StartupObject>
     <RootNamespace>nBMSC</RootNamespace>
-    <AssemblyName>nBMSC</AssemblyName>
+    <AssemblyName>tBMSC</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
@@ -151,6 +151,12 @@
     <Compile Include="Dialogs\SplashScreen1.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\KeyBindingsDialog.Designer.vb">
+      <DependentUpon>KeyBindingsDialog.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Dialogs\KeyBindingsDialog.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\TextInputDialog.Designer.vb">
       <DependentUpon>TextInputDialog.vb</DependentUpon>
     </Compile>
@@ -183,6 +189,12 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Editor\PanelDraw.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Editor\TBmscPrefs.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Editor\NoteAudition.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Editor\WavNoteColors.vb">

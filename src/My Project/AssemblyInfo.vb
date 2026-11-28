@@ -10,10 +10,10 @@ Imports System.Runtime.InteropServices
 
 ' Review the values of the assembly attributes
 
-<Assembly: AssemblyTitle("nBMSC Editor")>
+<Assembly: AssemblyTitle("tBMSC Editor")>
 <Assembly: AssemblyDescription("iBMS by Doaz Patched by zardoru")>
 <Assembly: AssemblyCompany("iBMS")>
-<Assembly: AssemblyProduct("nBMSC")>
+<Assembly: AssemblyProduct("tBMSC")>
 <Assembly: AssemblyCopyright("Copyright (C) [4th Age]")>
 <Assembly: AssemblyTrademark("iBMS.[4th Age]")> 
 
