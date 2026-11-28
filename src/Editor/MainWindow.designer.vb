@@ -234,6 +234,9 @@ Partial Class MainWindow
         Me.EditorContextCloseSplitView = New System.Windows.Forms.ToolStripMenuItem()
         Me.DefinitionContextMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
         Me.DefinitionContextDelete = New System.Windows.Forms.ToolStripMenuItem()
+        Me.DefinitionContextColorSeparator = New System.Windows.Forms.ToolStripSeparator()
+        Me.DefinitionContextSetNoteColor = New System.Windows.Forms.ToolStripMenuItem()
+        Me.DefinitionContextResetNoteColor = New System.Windows.Forms.ToolStripMenuItem()
         Me.BeatContextMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
         Me.BeatContextInsert = New System.Windows.Forms.ToolStripMenuItem()
         Me.BeatContextDelete = New System.Windows.Forms.ToolStripMenuItem()
@@ -3119,14 +3122,29 @@ Partial Class MainWindow
         '
         'DefinitionContextMenu
         '
-        Me.DefinitionContextMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.DefinitionContextDelete})
+        Me.DefinitionContextMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.DefinitionContextDelete, Me.DefinitionContextColorSeparator, Me.DefinitionContextSetNoteColor, Me.DefinitionContextResetNoteColor})
         Me.DefinitionContextMenu.Name = "DefinitionContextMenu"
-        Me.DefinitionContextMenu.Size = New System.Drawing.Size(105, 26)
+        Me.DefinitionContextMenu.Size = New System.Drawing.Size(105, 76)
         '
         'DefinitionContextDelete
         '
         Me.DefinitionContextDelete.Name = "DefinitionContextDelete"
         Me.DefinitionContextDelete.Size = New System.Drawing.Size(104, 22)
+        '
+        'DefinitionContextColorSeparator
+        '
+        Me.DefinitionContextColorSeparator.Name = "DefinitionContextColorSeparator"
+        Me.DefinitionContextColorSeparator.Size = New System.Drawing.Size(101, 6)
+        '
+        'DefinitionContextSetNoteColor
+        '
+        Me.DefinitionContextSetNoteColor.Name = "DefinitionContextSetNoteColor"
+        Me.DefinitionContextSetNoteColor.Size = New System.Drawing.Size(104, 22)
+        '
+        'DefinitionContextResetNoteColor
+        '
+        Me.DefinitionContextResetNoteColor.Name = "DefinitionContextResetNoteColor"
+        Me.DefinitionContextResetNoteColor.Size = New System.Drawing.Size(104, 22)
         '
         'BeatContextMenu
         '

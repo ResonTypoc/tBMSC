@@ -66,6 +66,13 @@ jobs:
             throw "Theme directory was not found: $themePath"
           }
 
+      - name: Upload Release build
+        uses: actions/upload-artifact@v4
+        with:
+          name: nBMSC-Release
+          path: src/bin/Release
+          retention-days: 14
+
       - name: Build tests
         shell: pwsh
         run: |

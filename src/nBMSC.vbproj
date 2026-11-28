@@ -185,6 +185,9 @@
     <Compile Include="Editor\PanelDraw.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Editor\WavNoteColors.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Editor\PanelEvents.vb">
       <SubType>Form</SubType>
     </Compile>

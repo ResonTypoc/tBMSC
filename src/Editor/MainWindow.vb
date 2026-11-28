@@ -411,6 +411,9 @@ Public Class MainWindow
     Private EditorContextSplitViewSeparator As ToolStripSeparator
     Private DefinitionContextMenu As ContextMenuStrip
     Private DefinitionContextDelete As ToolStripMenuItem
+    Private DefinitionContextColorSeparator As ToolStripSeparator
+    Private DefinitionContextSetNoteColor As ToolStripMenuItem
+    Private DefinitionContextResetNoteColor As ToolStripMenuItem
     Private DefinitionContextList As ListBox
     Private BeatContextMenu As ContextMenuStrip
     Private BeatContextInsert As ToolStripMenuItem
@@ -1769,6 +1772,11 @@ Public Class MainWindow
         LBMP.ContextMenuStrip = DefinitionContextMenu
         AddHandler DefinitionContextMenu.Opening, AddressOf DefinitionContextMenu_Opening
         AddHandler DefinitionContextDelete.Click, AddressOf DefinitionContextDelete_Click
+        Dim xJa As Boolean = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName = "ja"
+        DefinitionContextSetNoteColor.Text = If(xJa, "ノーツ色を設定...", "Set Note Color...")
+        DefinitionContextResetNoteColor.Text = If(xJa, "ノーツ色をリセット", "Reset Note Color")
+        AddHandler DefinitionContextSetNoteColor.Click, AddressOf DefinitionContextSetNoteColor_Click
+        AddHandler DefinitionContextResetNoteColor.Click, AddressOf DefinitionContextResetNoteColor_Click
         AddHandler LWAV.MouseDown, AddressOf DefinitionList_MouseDown
         AddHandler LBMP.MouseDown, AddressOf DefinitionList_MouseDown
     End Sub
@@ -1777,6 +1785,13 @@ Public Class MainWindow
         DefinitionContextList = TryCast(DefinitionContextMenu.SourceControl, ListBox)
         DefinitionContextDelete.Text = RemoveMenuAccessKeys(mnDelete.Text)
         DefinitionContextDelete.Enabled = DefinitionContextList IsNot Nothing AndAlso DefinitionContextList.SelectedIndices.Count > 0
+
+        Dim xIsWav As Boolean = Object.ReferenceEquals(DefinitionContextList, LWAV)
+        DefinitionContextColorSeparator.Visible = xIsWav
+        DefinitionContextSetNoteColor.Visible = xIsWav
+        DefinitionContextResetNoteColor.Visible = xIsWav
+        DefinitionContextSetNoteColor.Enabled = xIsWav AndAlso LWAV.SelectedIndices.Count > 0
+        DefinitionContextResetNoteColor.Enabled = xIsWav AndAlso LWAV.SelectedIndices.Count > 0
     End Sub
 
     Private Sub DefinitionList_MouseDown(ByVal sender As Object, ByVal e As MouseEventArgs)
@@ -4297,6 +4312,7 @@ Public Class MainWindow
                     If xDSave.ShowDialog = Windows.Forms.DialogResult.Cancel Then e.Cancel = True : Exit Sub
                     SetFileName(xDSave.FileName)
                 End If
+                SaveWavNoteColors()
                 Dim xStrAll As String = SaveBMS()
                 WriteChartText(FileName, xStrAll)
                 NewRecent(FileName)
@@ -4444,6 +4460,7 @@ Public Class MainWindow
         RefreshDefinitionLists()
 
         SetFileName("Untitled.bms")
+        WavNoteColors.Clear()
         SetIsSaved(True)
         CalculateTotalPlayableNotes()
         CalculateGreatestVPosition()
@@ -4636,6 +4653,7 @@ Public Class MainWindow
                 ReportLoadProgress(xProgress, "Reading file", 3, True)
                 CheckLoadCanceled(xProgress)
                 OpenBMS(xChartText, xPath, xProgress)
+                LoadWavNoteColors(xPath)
                 ClearUndo()
                 NewRecent(xPath)
                 SetFileName(xPath)
@@ -4646,6 +4664,7 @@ Public Class MainWindow
                 CheckLoadCanceled(xProgress)
                 ResetChartTextEncoding()
                 OpenNBMSC(xPath)
+                WavNoteColors.Clear()
                 ReportLoadProgress(xProgress, "Done", 100, True)
                 InitPath = ExcludeFileName(xPath)
                 NewRecent(xPath)
@@ -5111,6 +5130,7 @@ EndSearch:
                     If xDSave.ShowDialog = Windows.Forms.DialogResult.Cancel Then Return True
                     SetFileName(xDSave.FileName)
                 End If
+                SaveWavNoteColors()
                 Dim xStrAll As String = SaveBMS()
                 WriteChartText(FileName, xStrAll)
                 NewRecent(FileName)
@@ -5161,6 +5181,7 @@ EndSearch:
         RefreshDefinitionLists()
 
         SetFileName("Untitled.bms")
+        WavNoteColors.Clear()
         SetIsSaved(True)
         'pIsSaved.Visible = Not IsSaved
 
@@ -5202,6 +5223,7 @@ EndSearch:
         THBPM.Value = 120
 
         SetFileName("Untitled.bms")
+        WavNoteColors.Clear()
         SetIsSaved(True)
         'pIsSaved.Visible = Not IsSaved
 
@@ -5284,6 +5306,7 @@ EndSearch:
         SetFileName("Imported_" & GetFileName(xDOpen.FileName))
         ResetChartTextEncoding()
         OpenNBMSC(xDOpen.FileName)
+        WavNoteColors.Clear()
         NewRecent(xDOpen.FileName)
         SetIsSaved(False)
         'pIsSaved.Visible = Not IsSaved
@@ -5302,6 +5325,7 @@ EndSearch:
             InitPath = ExcludeFileName(xDSave.FileName)
             SetFileName(xDSave.FileName)
         End If
+        SaveWavNoteColors()
         Dim xStrAll As String = SaveBMS()
         WriteChartText(FileName, xStrAll)
         NewRecent(FileName)
@@ -5322,6 +5346,7 @@ EndSearch:
         If xDSave.ShowDialog = Windows.Forms.DialogResult.Cancel Then Exit Sub
         InitPath = ExcludeFileName(xDSave.FileName)
         SetFileName(xDSave.FileName)
+        SaveWavNoteColors()
         Dim xStrAll As String = SaveBMS()
         WriteChartText(FileName, xStrAll)
         NewRecent(FileName)

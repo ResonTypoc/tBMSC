@@ -768,6 +768,7 @@ Partial Public Class MainWindow
             xBrush2 = New SolidBrush(GetColumn(sNote.ColumnIndex).cLText)
         End If
 
+        TryApplyWavNoteColor(sNote, bright, dark)
         ApplyRandomLayerNoteColor(sNote, bright, dark)
         xPen = New Pen(bright)
         xBrush = New Drawing2D.LinearGradientBrush(p1, p2, bright, dark)
@@ -890,6 +891,7 @@ Partial Public Class MainWindow
             xBrush2 = New SolidBrush(GetColumn(sNote.ColumnIndex).cLText)
         End If
 
+        TryApplyWavNoteColor(sNote, bright, dark)
         ApplyRandomLayerNoteColor(sNote, bright, dark)
         xPen1 = New Pen(bright)
         xBrush = New Drawing2D.LinearGradientBrush(p1, p2, bright, dark)
