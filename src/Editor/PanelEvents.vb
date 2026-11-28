@@ -1013,7 +1013,10 @@ Partial Public Class MainWindow
 
         Select Case e.Button
             Case Windows.Forms.MouseButtons.Left
-                ' Alt+ドラッグ: カーソル位置の時間にあるノーツ(BGM含む)をまとめて試聴する
+                ' 列名(A1, B1など)のクリック: Alt試聴のミュートを切り替える
+                If TryToggleColumnMute(e, xHS) Then Exit Select
+
+                ' Alt+ドラッグ: カーソル位置の時間にあるノーツ(BGM含む)をまとめて試聴する(Ctrl+AltはBGMを除く)
                 If My.Computer.Keyboard.AltKeyDown Then
                     BeginAudition(e, xVS, xHeight)
                     Exit Select

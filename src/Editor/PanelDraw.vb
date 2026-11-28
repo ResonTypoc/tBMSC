@@ -141,6 +141,9 @@ Partial Public Class MainWindow
         'If Not K Is Nothing Then
         DrawNotes(e1, xTHeight, xPanelhBMSCROLL, xPanelDisplacement)
 
+        'Alt試聴中のカーソル時間ライン
+        DrawAuditionLine(xIndex, e1, xTWidth, xTHeight, xPanelDisplacement)
+
         'End If
 
         'Selection Box
@@ -373,12 +376,18 @@ Partial Public Class MainWindow
                 If nLeft(xI1) * gxWidth - xHS * gxWidth + 1 > xTWidth Then Continue For
                 If GetColumnWidth(xI1) > 0 Then
                     Dim xTitleX As Single = nLeft(xI1) * gxWidth - xHS * gxWidth
-                    e1.Graphics.DrawString(nTitle(xI1), vo.ColumnTitleFont, vo.ColumnTitle, xTitleX, 0)
+
+                    ' ミュート中のレーンは文字を赤にする
+                    Dim xMuted As Boolean = MutedColumns.Contains(xI1)
+                    Dim xTitleBrush As Brush = vo.ColumnTitle
+                    If xMuted Then xTitleBrush = Brushes.Red
+
+                    e1.Graphics.DrawString(nTitle(xI1), vo.ColumnTitleFont, xTitleBrush, xTitleX, 0)
 
                     ' 列名(B1などの下に、同じフォントサイズで改行して表示)
                     Dim xColumnName As String = Nothing
                     If ColumnNames.TryGetValue(xI1, xColumnName) AndAlso xColumnName <> "" Then
-                        e1.Graphics.DrawString(xColumnName, vo.ColumnTitleFont, vo.ColumnTitle, xTitleX, vo.ColumnTitleFont.GetHeight(e1.Graphics))
+                        e1.Graphics.DrawString(xColumnName, vo.ColumnTitleFont, xTitleBrush, xTitleX, vo.ColumnTitleFont.GetHeight(e1.Graphics))
                     End If
                 End If
             Next

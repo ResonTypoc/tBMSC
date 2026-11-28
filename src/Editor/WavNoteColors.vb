@@ -16,6 +16,9 @@ Partial Public Class MainWindow
     ''' <summary>列番号 → 列名(B1などの下に表示する名前)。</summary>
     Private ReadOnly ColumnNames As New Dictionary(Of Integer, String)
 
+    ''' <summary>#WAVごとのノーツ色をエディタに表示するか(ツールバーで切り替え)。</summary>
+    Private ShowWavNoteColors As Boolean = True
+
     Private Function ChartExtraFilePath(ByVal chartPath As String) As String
         If chartPath = "" OrElse Not Path.IsPathRooted(chartPath) Then Return ""
         Return chartPath & ".tbmsc"
@@ -105,7 +108,7 @@ Partial Public Class MainWindow
 
     ''' <summary>色指定があれば上書きして True を返す。</summary>
     Private Function TryApplyWavNoteColor(ByVal sNote As Note, ByRef bright As Color, ByRef dark As Color) As Boolean
-        If WavNoteColors.Count = 0 Then Return False
+        If Not ShowWavNoteColors OrElse WavNoteColors.Count = 0 Then Return False
         If sNote.Landmine OrElse Not IsColumnSound(sNote.ColumnIndex) Then Return False
 
         Dim xColor As Color

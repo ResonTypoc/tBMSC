@@ -57,6 +57,15 @@ Partial Public Class MainWindow
         LoadTbmscPrefs()
         InitializeTbmscVolume()
 
+        ' WAV色の表示切り替え(色を意識して配置するとき / 単に譜面として見るときの切り替え)
+        ShowWavNoteColors = TbmscPrefInt("showWavColor", 1) <> 0
+        TBWavColor.Checked = ShowWavNoteColors
+        TBWavColor.Text = If(IsJapaneseUi(), "WAV色", "WAV Color")
+        TBWavColor.ToolTipText = If(IsJapaneseUi(),
+                                    "#WAVごとのノーツ色をエディタに表示する(オフで通常の色)",
+                                    "Show per-WAV note colors in the editor (off = normal lane colors)")
+        AddHandler TBWavColor.Click, AddressOf TBWavColor_Click
+
         mnKeyBindings.Text = If(IsJapaneseUi(), "キー割り当て...", "Key Bindings...")
         AddHandler mnKeyBindings.Click, AddressOf mnKeyBindings_Click
         InitializeKeyBindings()
@@ -83,6 +92,13 @@ Partial Public Class MainWindow
         Audio.MasterVolume = CSng(TBVolumeTrack.Value / 100.0)
         TbmscPrefs("volume") = TBVolumeTrack.Value.ToString(CultureInfo.InvariantCulture)
         SaveTbmscPrefs()
+    End Sub
+
+    Private Sub TBWavColor_Click(ByVal sender As Object, ByVal e As EventArgs)
+        ShowWavNoteColors = TBWavColor.Checked
+        TbmscPrefs("showWavColor") = If(ShowWavNoteColors, "1", "0")
+        SaveTbmscPrefs()
+        RefreshPanelAll()
     End Sub
 
     Private Function IsJapaneseUi() As Boolean
