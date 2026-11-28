@@ -50,9 +50,12 @@ Partial Public Class MainWindow
             End If
 
             Dim xLines As New List(Of String)
-            For Each xPair In WavNoteColors.OrderBy(Function(p) p.Key)
-                xLines.Add(xPair.Key.ToString(CultureInfo.InvariantCulture) & " " &
-                           (xPair.Value.ToArgb() And &HFFFFFF).ToString("X6", CultureInfo.InvariantCulture))
+            Dim xKeys As New List(Of Integer)(WavNoteColors.Keys)
+            xKeys.Sort()
+            For Each xKey As Integer In xKeys
+                Dim xRgb As Integer = WavNoteColors(xKey).ToArgb() And &HFFFFFF
+                xLines.Add(xKey.ToString(CultureInfo.InvariantCulture) & " " &
+                           xRgb.ToString("X6", CultureInfo.InvariantCulture))
             Next
             File.WriteAllLines(xPath, xLines)
         Catch
