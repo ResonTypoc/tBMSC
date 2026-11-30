@@ -137,6 +137,9 @@ Partial Public Class MainWindow
         'WaveForm
         DrawWaveform(e1, xTHeight, xVSR, xI1)
 
+        'マーカー(小節列の旗とレーン上の薄い線)
+        DrawMarkers(e1, xTWidth, xTHeight, xPanelDisplacement, xPanelhBMSCROLL)
+
         'K
         'If Not K Is Nothing Then
         DrawNotes(e1, xTHeight, xPanelhBMSCROLL, xPanelDisplacement)

@@ -37,6 +37,8 @@ Partial Public Class MainWindow
         WavGroups.Clear()
         MutedColumns.Clear()
         SoloColumns.Clear()
+        Markers.Clear()
+        MarkerDragIndex = -1
         LWAV.Invalidate()
     End Sub
 
@@ -68,7 +70,9 @@ Partial Public Class MainWindow
                 If xText = "" Then Continue For
 
                 Dim xParts() As String = xText.Split(New Char() {" "c, ControlChars.Tab}, 3, StringSplitOptions.RemoveEmptyEntries)
-                If xLegacy AndAlso xParts.Length = 2 Then
+                If xText.StartsWith("marker ", StringComparison.Ordinal) Then
+                    ReadMarkerLine(xText)
+                ElseIf xLegacy AndAlso xParts.Length = 2 Then
                     ReadWavColorLine(xParts(0), xParts(1))
                 ElseIf xParts.Length = 2 AndAlso (xParts(0) = "mute" OrElse xParts(0) = "solo") Then
                     Dim xCol As Integer
@@ -101,6 +105,25 @@ Partial Public Class MainWindow
         LWAV.Invalidate()
     End Sub
 
+    Private Sub ReadMarkerLine(ByVal xLine As String)
+        Dim xParts() As String = xLine.Split(New Char() {" "c}, 5, StringSplitOptions.None)
+        If xParts.Length < 5 Then Return
+
+        Dim xMeasure As Integer
+        Dim xRatio As Double
+        Dim xRgb As Integer
+        If Not Integer.TryParse(xParts(1), NumberStyles.Integer, CultureInfo.InvariantCulture, xMeasure) Then Return
+        If Not Double.TryParse(xParts(2), NumberStyles.Float, CultureInfo.InvariantCulture, xRatio) Then Return
+        If Not Integer.TryParse(xParts(3), NumberStyles.HexNumber, CultureInfo.InvariantCulture, xRgb) Then Return
+        If xMeasure < 0 OrElse xMeasure > 999 OrElse xRatio < 0.0R Then Return
+
+        Markers.Add(New ChartMarker With {
+            .Measure = xMeasure,
+            .Ratio = xRatio,
+            .Color = Color.FromArgb(255, Color.FromArgb(xRgb)),
+            .Text = ChartMarker.CleanText(xParts(4))})
+    End Sub
+
     Private Sub ReadWavColorLine(ByVal xWavText As String, ByVal xRgbText As String)
         Dim xWav As Integer
         Dim xRgb As Integer
@@ -117,7 +140,7 @@ Partial Public Class MainWindow
             If xPath = "" Then Return
 
             If WavNoteColors.Count = 0 AndAlso ColumnNames.Count = 0 AndAlso GroupColors.Count = 0 AndAlso
-               WavGroups.Count = 0 AndAlso MutedColumns.Count = 0 AndAlso SoloColumns.Count = 0 Then
+               WavGroups.Count = 0 AndAlso MutedColumns.Count = 0 AndAlso SoloColumns.Count = 0 AndAlso Markers.Count = 0 Then
                 If File.Exists(xPath) Then File.Delete(xPath)
                 Return
             End If
@@ -158,6 +181,13 @@ Partial Public Class MainWindow
             xSolo.Sort()
             For Each xKey As Integer In xSolo
                 xLines.Add("solo " & xKey.ToString(CultureInfo.InvariantCulture))
+            Next
+
+            For Each xMarker As ChartMarker In Markers
+                Dim xRgb As Integer = xMarker.Color.ToArgb() And &HFFFFFF
+                xLines.Add("marker " & xMarker.Measure.ToString(CultureInfo.InvariantCulture) & " " &
+                           xMarker.Ratio.ToString("R", CultureInfo.InvariantCulture) & " " &
+                           xRgb.ToString("X6", CultureInfo.InvariantCulture) & " " & xMarker.Text)
             Next
 
             File.WriteAllLines(xPath, xLines)

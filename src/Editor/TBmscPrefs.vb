@@ -68,6 +68,7 @@ Partial Public Class MainWindow
 
         mnKeyBindings.Text = If(IsJapaneseUi(), "キー割り当て...", "Key Bindings...")
         AddHandler mnKeyBindings.Click, AddressOf mnKeyBindings_Click
+        InitializeMarkers()
         InitializeKeyBindings()
     End Sub
 
