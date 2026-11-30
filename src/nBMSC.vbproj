@@ -163,6 +163,12 @@
     <Compile Include="Dialogs\MarkerListDialog.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Dialogs\NoteAnalysisDialog.Designer.vb">
+      <DependentUpon>NoteAnalysisDialog.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Dialogs\NoteAnalysisDialog.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Dialogs\TextInputDialog.Designer.vb">
       <DependentUpon>TextInputDialog.vb</DependentUpon>
     </Compile>
@@ -201,6 +207,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Editor\NoteAudition.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Editor\NoteAnalysis.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Editor\Markers.vb">
