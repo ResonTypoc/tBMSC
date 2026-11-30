@@ -1,5 +1,6 @@
 Imports System.IO
 Imports System.Globalization
+Imports nBMSC.Editor
 
 ''' <summary>グリッドの位置に置く簡易メモ。位置は「小節番号 + 小節内の割合」で持つので、小節の長さを変えても同じ位置に付いてくる。</summary>
 Public Class ChartMarker
